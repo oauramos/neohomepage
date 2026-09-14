@@ -3,6 +3,7 @@
   "id": "glances-quicklook",
   "version": "1.0.0",
   "displayName": "Glances · host",
+  "description": "CPU, memory, swap and load of one host, as Glances sees it.",
   "category": "monitoring",
   "icon": "glances",
   "docs": "https://oauramos.github.io/neohomepage/widgets/glances-quicklook",

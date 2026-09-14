@@ -3,6 +3,7 @@
   "id": "radarr-queue",
   "version": "1.0.0",
   "displayName": "Radarr queue",
+  "description": "The download queue, with what is left to fetch.",
   "category": "media-automation",
   "icon": "radarr",
   "docs": "https://oauramos.github.io/neohomepage/widgets/radarr-queue",

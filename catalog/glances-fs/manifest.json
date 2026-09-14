@@ -3,6 +3,7 @@
   "id": "glances-fs",
   "version": "1.0.0",
   "displayName": "Glances · disks",
+  "description": "Every mounted filesystem as a bar: used over size.",
   "category": "monitoring",
   "icon": "glances",
   "docs": "https://oauramos.github.io/neohomepage/widgets/glances-fs",

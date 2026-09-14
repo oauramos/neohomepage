@@ -3,6 +3,7 @@
   "id": "adguard-stats",
   "version": "1.0.0",
   "displayName": "AdGuard Home",
+  "description": "Queries seen today and the share of them blocked.",
   "category": "network",
   "icon": "adguard-home",
   "docs": "https://oauramos.github.io/neohomepage/widgets/adguard-stats",

@@ -27,6 +27,8 @@ export type BindableRole = {
 export type ManifestView = {
   readonly id: string
   readonly displayName: string
+  /** The library card's one line; absent when the manifest has none. */
+  readonly description?: string
   readonly category: string
   readonly kind: string
   readonly icon: string
@@ -55,6 +57,7 @@ export function manifestView(manifest: Manifest): ManifestView {
   const common = {
     id: manifest.id,
     displayName: manifest.displayName,
+    ...(manifest.description === undefined ? {} : { description: manifest.description }),
     category: manifest.category,
     kind: manifest.kind,
     icon: manifest.icon,

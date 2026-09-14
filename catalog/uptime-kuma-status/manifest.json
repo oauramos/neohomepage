@@ -3,6 +3,7 @@
   "id": "uptime-kuma-status",
   "version": "1.0.0",
   "displayName": "Uptime Kuma",
+  "description": "Whether the monitors on a status page are up.",
   "category": "monitoring",
   "icon": "uptime-kuma",
   "docs": "https://oauramos.github.io/neohomepage/widgets/uptime-kuma-status",

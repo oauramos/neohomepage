@@ -73,6 +73,7 @@ export function createApiRoutes(options: ApiOptions): Hono {
       return {
         id: view.id,
         displayName: view.displayName,
+        ...(view.description === undefined ? {} : { description: view.description }),
         category: view.category,
         kind: view.kind,
         icon: view.icon,

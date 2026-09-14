@@ -3,6 +3,7 @@
   "id": "portainer-containers",
   "version": "1.0.0",
   "displayName": "Portainer",
+  "description": "How many containers are up, and how many are not.",
   "category": "virtualization",
   "icon": "portainer",
   "docs": "https://oauramos.github.io/neohomepage/widgets/portainer-containers",

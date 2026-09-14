@@ -3,6 +3,7 @@
   "id": "nextcloud-server",
   "version": "1.0.0",
   "displayName": "Nextcloud",
+  "description": "Who is on, how many users and files there are, and how much space is left.",
   "category": "nas",
   "icon": "nextcloud",
   "docs": "https://oauramos.github.io/neohomepage/widgets/nextcloud-server",

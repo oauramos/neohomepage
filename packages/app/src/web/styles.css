@@ -95,19 +95,33 @@ body {
   outline: 2px solid var(--nh-accent);
   outline-offset: 2px;
 }
-.nh-modal-head,
-.nh-modal-foot {
+/* The library is two columns that scroll on their own, so it needs a fixed height, not a cap:
+   116px is the scrim padding plus the room left for the button. */
+.nh-modal[data-neo-tab='widgets'] {
+  width: min(1120px, calc(100vw - 40px));
+  height: min(calc(100vh - 116px), 940px);
+  max-height: none;
+}
+.nh-tab-panel[data-neo-tab='widgets'] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.nh-modal-head {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-}
-.nh-modal-head {
   border-bottom: 1px solid var(--nh-border);
 }
-.nh-modal-foot {
-  border-top: 1px solid var(--nh-border);
-  justify-content: space-between;
+/* The word, not a colour: a chip that only glowed would say nothing to anyone who cannot see hue,
+   and the publish button beside it already carries the dot. */
+.nh-modal-pending {
+  font-size: 0.6875rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--nh-muted);
+  color: var(--nh-foreground);
 }
 .nh-modal-title {
   margin: 0;
@@ -211,6 +225,12 @@ body {
 .nh-panel-list,
 .nh-panel-facts {
   margin: 0;
+}
+/* A note explains a control; left at the inherited body size it outweighed the control itself. */
+.nh-panel-note {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--nh-muted-foreground);
 }
 .nh-panel-list {
   list-style: none;
@@ -539,35 +559,36 @@ body {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 6px;
-  max-height: 260px;
-  overflow: auto;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
 }
 .nh-catalog-item {
   width: 100%;
+  height: 100%;
   text-align: left;
   border: 1px solid var(--nh-border);
-  background: transparent;
+  background: var(--nh-background);
   color: inherit;
-  border-radius: 8px;
-  padding: 8px 10px;
+  font: inherit;
+  border-radius: 10px;
+  padding: 10px 12px;
   cursor: pointer;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 104px;
   transition:
     border-color 150ms ease,
     background 150ms ease;
 }
 .nh-catalog-name {
+  flex: 1;
+  min-width: 0;
   font-weight: 600;
   font-size: 0.8125rem;
-}
-.nh-catalog-meta {
-  font-size: 0.6875rem;
-  color: var(--nh-muted-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .nh-add-head,
 .nh-add-actions {
@@ -609,6 +630,8 @@ body {
   display: block;
   overflow: auto;
   padding: 14px 16px 18px;
+  /* Without this the panel inherits the document's 16px and runs a size above the editor modal. */
+  font-size: 0.8125rem;
 }
 /* Six items do not fit one row at panel width, so the nav wraps instead of scrolling. */
 .nh-design-nav {
@@ -640,7 +663,12 @@ body {
 .nh-design-section {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 12px;
+}
+/* A reset is not the section's main act; stretched edge to edge it read as one. */
+.nh-design-section > .nh-button-quiet {
+  align-self: flex-end;
 }
 
 .nh-seg {
@@ -1396,26 +1424,143 @@ body {
   color: var(--nh-muted-foreground);
 }
 
-/* ---- Widgets panel ------------------------------------------------------------------------- */
-.nh-wsearch {
-  display: flex;
-  gap: 6px;
-}
-.nh-wsearch .nh-input {
+/* ---- Widgets panel: the library ------------------------------------------------------------ */
+/* Search and kind filter across the top; what is on the page on the left, the shelf on the right.
+   Each column scrolls by itself so the placed list stays put while the shelf is browsed. */
+.nh-library {
   flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(280px, 5fr) 8fr;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px 20px;
+}
+/* While a form is open the search goes away, so typing cannot swap the form out from under a
+   half-entered credential; what is on the page stays beside it. */
+.nh-library[data-neo-adding='true'] {
+  grid-template-rows: minmax(0, 1fr);
+}
+.nh-library-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.nh-library-bar .nh-input {
+  flex: 1;
+  min-width: 200px;
   min-height: 36px;
 }
-.nh-wsearch .nh-button-quiet[aria-pressed='true'] {
+.nh-library-placed,
+.nh-library-shelf {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* Room for the focus ring of the first row, which the scroll box would otherwise clip. */
+  padding: 2px;
+}
+.nh-library-heading {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--nh-muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+/* The count is already on a muted heading; faded further it drops under 4.5:1 on a light surface. */
+.nh-library-heading .nh-count {
+  opacity: 1;
+}
+.nh-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.nh-shelf-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.nh-shelf-group-title {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--nh-muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.nh-catalog-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.nh-catalog-blurb {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--nh-muted-foreground);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.nh-catalog-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 18px;
+}
+.nh-catalog-foot .nh-badge {
+  margin-right: auto;
+}
+.nh-catalog-add {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--nh-muted-foreground);
+  transition: color 150ms ease;
+}
+.nh-catalog-item:hover .nh-catalog-add,
+.nh-catalog-item:focus-visible .nh-catalog-add {
+  color: var(--nh-accent);
+}
+.nh-catalog-item[data-neo-in-use='true'] {
+  border-color: color-mix(in oklch, var(--nh-accent) 40%, var(--nh-border));
+}
+.nh-badge[data-neo-tone='accent'] {
   background: var(--nh-muted);
+  color: var(--nh-accent);
+}
+@media (max-width: 900px) {
+  /* One column: the panel scrolls as a whole and the shelf follows the placed list. */
+  .nh-modal[data-neo-tab='widgets'] {
+    height: auto;
+    max-height: min(88vh, 940px);
+  }
+  .nh-tab-panel[data-neo-tab='widgets'] {
+    display: block;
+    overflow: auto;
+  }
+  .nh-library {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .nh-library-placed,
+  .nh-library-shelf {
+    overflow: visible;
+  }
 }
 .nh-seg-compact .nh-seg-item {
   flex: 0 1 auto;
   min-height: 28px;
   padding: 3px 10px;
   font-size: 0.75rem;
-}
-.nh-wlist-head {
-  justify-content: space-between;
 }
 .nh-wlist {
   list-style: none;
@@ -1483,20 +1628,31 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Four states told apart by size, fill and corner as well as hue: colour alone excludes anyone who
+   cannot separate green from amber from red. Waiting is a small dot, live a full circle, stale a
+   ring, error a square. */
 .nh-dot {
   flex: none;
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
   background: var(--nh-muted-foreground);
 }
 .nh-dot[data-neo-tone='ok'] {
+  width: 9px;
+  height: 9px;
   background: var(--nh-ok);
 }
 .nh-dot[data-neo-tone='warn'] {
-  background: var(--nh-warn);
+  width: 9px;
+  height: 9px;
+  background: transparent;
+  border: 2px solid var(--nh-warn);
 }
 .nh-dot[data-neo-tone='bad'] {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
   background: var(--nh-bad);
 }
 .nh-chevron {
@@ -1558,15 +1714,9 @@ body {
   font-size: 0.6875rem;
   font-weight: 700;
 }
-.nh-catalog-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
 .nh-badge {
   flex: none;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;

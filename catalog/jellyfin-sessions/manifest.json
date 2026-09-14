@@ -3,6 +3,7 @@
   "id": "jellyfin-sessions",
   "version": "1.0.0",
   "displayName": "Jellyfin sessions",
+  "description": "Who is watching what right now.",
   "category": "media",
   "icon": "jellyfin",
   "docs": "https://oauramos.github.io/neohomepage/widgets/jellyfin-sessions",

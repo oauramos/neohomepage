@@ -3,6 +3,7 @@
   "id": "proxmox-cluster",
   "version": "1.0.0",
   "displayName": "Proxmox cluster",
+  "description": "How many guests are running across the whole cluster.",
   "category": "virtualization",
   "icon": "proxmox",
   "docs": "https://oauramos.github.io/neohomepage/widgets/proxmox-cluster",

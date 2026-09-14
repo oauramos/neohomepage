@@ -224,6 +224,11 @@ const commonManifest = {
   id: identifier,
   version: z.string().regex(/^\d+\.\d+\.\d+$/),
   displayName: z.string().min(1).max(48),
+  /**
+   * The one line under the name on a library card: what the tile shows, not what the service is.
+   * Optional so a manifest without one still installs; the card just has no blurb.
+   */
+  description: z.string().min(1).max(120).optional(),
   category: z.enum(CATEGORIES),
   /**
    * What kind of thing this is, as distinct from `category`'s domain; the editor groups by it.

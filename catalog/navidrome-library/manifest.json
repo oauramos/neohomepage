@@ -3,6 +3,7 @@
   "id": "navidrome-library",
   "version": "1.0.0",
   "displayName": "Navidrome · library",
+  "description": "How many songs and folders the library holds, and when it was last scanned.",
   "category": "media",
   "icon": "navidrome",
   "docs": "https://oauramos.github.io/neohomepage/widgets/navidrome-library",

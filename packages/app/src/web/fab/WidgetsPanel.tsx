@@ -3,9 +3,13 @@ import type { Field } from '@neohomepage/catalog-schema'
 import type { ResolvedWidget } from '../../shared/resolved.ts'
 import { FieldForm, type FieldValues } from '../form/FieldForm.tsx'
 import type { DashboardState } from '../state.ts'
-import { AddWidget, type CatalogEntry } from './AddWidget.tsx'
+import { AddWidget, rank, type CatalogEntry } from './AddWidget.tsx'
 
-/** The Widgets tab: placed widgets with inline editors, plus the catalog search that adds more. */
+/**
+ * The Widgets tab is the library: what is on the page on the left, with inline editors, and every
+ * widget the catalog directory offers on the right. One search box and one kind filter narrow both
+ * sides, so "sonarr" shows the Sonarr you placed next to the Sonarr you could add.
+ */
 
 export const WIDGET_KINDS = [
   { id: 'widget', label: 'Readings', blurb: 'Things that show a reading.' },
@@ -355,7 +359,6 @@ export function WidgetsPanel({
   const [kind, setKind] = useState<WidgetKind | 'all'>('all')
   const [entries, setEntries] = useState<CatalogEntry[] | null>(null)
   const [query, setQuery] = useState('')
-  const [browsing, setBrowsing] = useState(false)
   const [adding, setAdding] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
 
@@ -380,6 +383,15 @@ export function WidgetsPanel({
     [entries],
   )
 
+  /** How many tiles of each type are on the page, so a library card can say it is already in use. */
+  const inUse = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const widget of state.resolved.widgets) {
+      counts.set(widget.type, (counts.get(widget.type) ?? 0) + 1)
+    }
+    return counts
+  }, [state.resolved.widgets])
+
   const page = state.resolved.pages[0]
   const grids = (page?.sections ?? [])
     .filter((section) => section.kind === 'grid')
@@ -391,8 +403,21 @@ export function WidgetsPanel({
     grids[0]?.id ??
     ''
 
+  const needle = query.trim().toLowerCase()
+  /**
+   * The same search has to answer the same way on both sides, or "monitoring" lists five cards on
+   * the shelf and says nothing matches on the page. The title is the tile's own name, which the
+   * catalog entry does not carry; everything else is the shelf's rule.
+   */
+  const matches = (widget: { title: string; type: string }) => {
+    if (needle === '') return true
+    if (`${widget.title} ${widget.type}`.toLowerCase().includes(needle)) return true
+    const entry = catalog.get(widget.type)
+    return entry !== undefined && rank(entry, needle) >= 0
+  }
+
   const placed = state.resolved.widgets.filter(
-    (widget) => kind === 'all' || kindOf(widget.type, catalog) === kind,
+    (widget) => (kind === 'all' || kindOf(widget.type, catalog) === kind) && matches(widget),
   )
 
   const patch = async (id: string, body: Patch) => {
@@ -405,12 +430,10 @@ export function WidgetsPanel({
     return response.ok
   }
 
-  const searching = query.trim() !== '' || browsing
-
   return (
-    <div className="nh-panel-stack">
+    <div className="nh-library" data-neo-adding={adding}>
       {adding ? null : (
-        <div className="nh-wsearch">
+        <div className="nh-library-bar">
           <label className="nh-sr-only" htmlFor="neo-widget-search">
             Search widgets
           </label>
@@ -418,78 +441,66 @@ export function WidgetsPanel({
             id="neo-widget-search"
             className="nh-input"
             type="search"
-            placeholder="Add a widget — search the catalog"
+            placeholder="Search widgets — placed and available"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <button
-            type="button"
-            className="nh-button-quiet"
-            aria-pressed={browsing}
-            onClick={() => setBrowsing((value) => !value)}
-          >
-            Browse
-          </button>
+          <KindSegments kind={kind} onChange={setKind} label="Widget kind" />
         </div>
       )}
 
-      {searching || adding ? (
-        <>
-          {adding ? null : <KindSegments kind={kind} onChange={setKind} label="Widget kind" />}
-          <AddWidget
-            entries={entries}
-            query={query}
-            {...(kind === 'all' ? {} : { kind })}
-            onEditing={setAdding}
-            onCancel={() => {
-              setQuery('')
-              setBrowsing(false)
-            }}
-            onAdded={() => {
-              setQuery('')
-              setBrowsing(false)
-              onChanged()
-            }}
-          />
-        </>
-      ) : (
-        <>
-          <div className="nh-row nh-wlist-head">
-            <span className="nh-field-label">
-              On this page <span className="nh-count">{placed.length}</span>
-            </span>
-            {state.resolved.widgets.length > 0 ? (
-              <KindSegments kind={kind} onChange={setKind} label="Show" />
-            ) : null}
-          </div>
-          {placed.length === 0 ? (
-            <p className="nh-panel-note">
-              {state.resolved.widgets.length === 0
-                ? 'Nothing on the page yet. Search the catalog above, or press Browse.'
+      <section className="nh-library-placed" aria-labelledby="neo-library-placed">
+        <h3 className="nh-library-heading" id="neo-library-placed">
+          On this page{' '}
+          <span className="nh-count">
+            {placed.length === state.resolved.widgets.length
+              ? placed.length
+              : `${placed.length} of ${state.resolved.widgets.length}`}
+          </span>
+        </h3>
+        {placed.length === 0 ? (
+          <p className="nh-panel-note">
+            {state.resolved.widgets.length === 0
+              ? 'Nothing on the page yet. Pick something from the library.'
+              : needle !== ''
+                ? `Nothing on the page matches “${query.trim()}”.`
                 : `No ${WIDGET_KINDS.find((entry) => entry.id === kind)?.label.toLowerCase() ?? 'items'} on this page.`}
-            </p>
-          ) : (
-            <ul className="nh-wlist">
-              {placed.map((widget) => (
-                <WidgetRow
-                  key={widget.id}
-                  widget={widget}
-                  state={state}
-                  grids={grids}
-                  currentSection={sectionOf(widget.id)}
-                  expanded={open === widget.id}
-                  onToggle={() => setOpen(open === widget.id ? null : widget.id)}
-                  onPatch={(body) => patch(widget.id, body)}
-                  onRemove={async () => {
-                    await onRemove(widget.id)
-                    setOpen(null)
-                  }}
-                />
-              ))}
-            </ul>
-          )}
-        </>
-      )}
+          </p>
+        ) : (
+          <ul className="nh-wlist">
+            {placed.map((widget) => (
+              <WidgetRow
+                key={widget.id}
+                widget={widget}
+                state={state}
+                grids={grids}
+                currentSection={sectionOf(widget.id)}
+                expanded={open === widget.id}
+                onToggle={() => setOpen(open === widget.id ? null : widget.id)}
+                onPatch={(body) => patch(widget.id, body)}
+                onRemove={async () => {
+                  await onRemove(widget.id)
+                  setOpen(null)
+                }}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="nh-library-shelf" aria-label="Library">
+        <AddWidget
+          entries={entries}
+          query={query}
+          {...(kind === 'all' ? {} : { kind })}
+          inUse={inUse}
+          onEditing={setAdding}
+          onAdded={() => {
+            setQuery('')
+            onChanged()
+          }}
+        />
+      </section>
     </div>
   )
 }

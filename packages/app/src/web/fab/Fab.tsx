@@ -134,15 +134,17 @@ export function Fab({
             aria-labelledby={titleId}
             tabIndex={-1}
             className="nh-modal"
+            data-neo-tab={tab}
             onClick={(event) => event.stopPropagation()}
           >
             <header className="nh-modal-head">
               <h2 id={titleId} className="nh-modal-title">
-                Dashboard
+                Editor
               </h2>
               <span className="nh-modal-status" data-neo-connected={connected}>
                 {connected ? 'live' : 'reconnecting'}
               </span>
+              {pending ? <span className="nh-modal-pending">Unpublished changes</span> : null}
               <button
                 type="button"
                 className="nh-modal-action"
@@ -204,14 +206,10 @@ export function Fab({
                   </button>
                 ))}
               </nav>
-              <section className="nh-tab-panel">{renderTab(tab, () => setOpen(false))}</section>
+              <section className="nh-tab-panel" data-neo-tab={tab}>
+                {renderTab(tab, () => setOpen(false))}
+              </section>
             </div>
-
-            <footer className="nh-modal-foot">
-              <span className="nh-modal-note">
-                {pending ? 'Unpublished changes' : 'Everything published'}
-              </span>
-            </footer>
           </div>
         </div>
       ) : null}

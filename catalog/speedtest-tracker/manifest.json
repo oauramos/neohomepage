@@ -3,6 +3,7 @@
   "id": "speedtest-tracker",
   "version": "1.0.0",
   "displayName": "Speedtest Tracker",
+  "description": "The most recent scheduled speed test.",
   "category": "network",
   "icon": "speedtest-tracker",
   "docs": "https://oauramos.github.io/neohomepage/widgets/speedtest-tracker",

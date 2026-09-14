@@ -3,6 +3,7 @@
   "id": "navidrome-playing",
   "version": "1.0.0",
   "displayName": "Navidrome · playing",
+  "description": "Who is listening to what right now.",
   "category": "media",
   "icon": "navidrome",
   "docs": "https://oauramos.github.io/neohomepage/widgets/navidrome-playing",

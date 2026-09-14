@@ -3,6 +3,7 @@
   "id": "immich-library",
   "version": "1.0.0",
   "displayName": "Immich",
+  "description": "How many photos and videos the library holds, and the space they take.",
   "category": "media",
   "icon": "immich",
   "docs": "https://oauramos.github.io/neohomepage/widgets/immich-library",

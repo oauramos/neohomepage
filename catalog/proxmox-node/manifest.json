@@ -3,6 +3,7 @@
   "id": "proxmox-node",
   "version": "1.0.0",
   "displayName": "Proxmox node",
+  "description": "Memory, root filesystem and swap for one Proxmox host.",
   "category": "virtualization",
   "icon": "proxmox",
   "docs": "https://oauramos.github.io/neohomepage/widgets/proxmox-node",

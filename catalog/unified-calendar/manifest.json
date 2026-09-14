@@ -3,6 +3,7 @@
   "id": "unified-calendar",
   "version": "1.0.0",
   "displayName": "Calendar",
+  "description": "Sonarr, Radarr, Lidarr and any iCalendar feed merged into one agenda, de-duplicated and sorted by date.",
   "category": "information",
   "icon": "calendar",
   "docs": "https://oauramos.github.io/neohomepage/widgets/unified-calendar",

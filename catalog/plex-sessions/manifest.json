@@ -3,6 +3,7 @@
   "id": "plex-sessions",
   "version": "1.0.0",
   "displayName": "Plex",
+  "description": "Who is watching what right now.",
   "category": "media",
   "icon": "plex",
   "docs": "https://oauramos.github.io/neohomepage/widgets/plex-sessions",

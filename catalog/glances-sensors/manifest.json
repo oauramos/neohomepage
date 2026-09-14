@@ -3,6 +3,7 @@
   "id": "glances-sensors",
   "version": "1.0.0",
   "displayName": "Glances · sensors",
+  "description": "Temperatures a host reports, one line each.",
   "category": "monitoring",
   "icon": "glances",
   "docs": "https://oauramos.github.io/neohomepage/widgets/glances-sensors",

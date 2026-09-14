@@ -3,6 +3,7 @@
   "id": "glances-gpu",
   "version": "1.0.0",
   "displayName": "Glances · GPU",
+  "description": "Load, memory and temperature of the first GPU Glances sees.",
   "category": "monitoring",
   "icon": "glances",
   "docs": "https://oauramos.github.io/neohomepage/widgets/glances-gpu",

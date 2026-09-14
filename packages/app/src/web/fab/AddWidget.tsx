@@ -3,11 +3,17 @@ import type { Field } from '@neohomepage/catalog-schema'
 import type { BindableRole, ManifestView } from '../../shared/manifest-view.ts'
 import { FieldForm, initialValues, type FieldValues } from '../form/FieldForm.tsx'
 
-/** Add a widget: pick from the catalog, fill in the manifest-generated form, test, save. */
+/**
+ * Add a widget: pick a card off the library shelf, fill in the manifest-generated form, test,
+ * save. The shelf is grouped by the manifest's category, which is a closed set chosen to read as
+ * browse headings.
+ */
 
 type CatalogEntry = {
   id: string
   displayName: string
+  /** The one line under the name; a manifest may have none. */
+  description?: string
   category: string
   /** widget | bookmark | tool. */
   kind: string
@@ -51,17 +57,50 @@ export type AddWidgetProps = {
   /** Fetched once by the panel: null while loading, empty when the catalog could not be read. */
   readonly entries: readonly CatalogEntry[] | null
   readonly onAdded: () => void
-  /** Narrow the catalog to one kind; absent shows everything. */
+  /** Narrow the shelf to one kind; absent shows everything. */
   readonly kind?: string
-  /** The search text, owned by the panel so the box can sit above the widget list. */
+  /** The search text, owned by the panel because the same box narrows the placed list. */
   readonly query: string
-  /** Called when the form opens or closes, so the panel can hide the list behind it. */
+  /** Tiles of each type already on the page, so a card can say so. */
+  readonly inUse: ReadonlyMap<string, number>
+  /** Called when the form opens or closes, so the panel can hide the search and the placed list. */
   readonly onEditing?: (editing: boolean) => void
-  /** Called when the user backs out of the catalog without choosing. */
-  readonly onCancel?: () => void
 }
 
-export function AddWidget({ entries, onAdded, kind, query, onEditing, onCancel }: AddWidgetProps) {
+/**
+ * What to say about credentials, or nothing. Most widgets want an API key, so saying so on every
+ * card is noise; the card earns a badge only when it asks for less than that.
+ */
+function credentialBadge(entry: CatalogEntry): string | null {
+  if (!entry.needsCredential) return 'no key'
+  return entry.someKindsNeedNoCredential ? 'key optional' : null
+}
+
+/** `media-automation` reads as a heading only once it is words; NAS is an initialism. */
+export function categoryLabel(category: string): string {
+  if (category === 'nas') return 'NAS'
+  return category.replace(/-/g, ' ').replace(/^./, (first) => first.toUpperCase())
+}
+
+/**
+ * How well an entry matches a search, lower first, or -1 for not at all. A name match outranks a
+ * mention in the blurb, so "sonarr" lists Sonarr queue before the calendar that merges it.
+ */
+export function rank(entry: CatalogEntry, needle: string): number {
+  const name = entry.displayName.toLowerCase()
+  if (name.startsWith(needle)) return 0
+  if (name.includes(needle)) return 1
+  if (entry.id.includes(needle)) return 2
+  if (
+    entry.category.includes(needle) ||
+    categoryLabel(entry.category).toLowerCase().includes(needle)
+  )
+    return 3
+  if ((entry.description ?? '').toLowerCase().includes(needle)) return 4
+  return -1
+}
+
+export function AddWidget({ entries, onAdded, kind, query, inUse, onEditing }: AddWidgetProps) {
   const [selected, setSelected] = useState<ManifestView | null>(null)
   const [target, setTarget] = useState({ host: '', port: '', scheme: 'http', basePath: '' })
   const [targetValues, setTargetValues] = useState<FieldValues>({})
@@ -91,6 +130,7 @@ export function AddWidget({ entries, onAdded, kind, query, onEditing, onCancel }
       return
     }
     setSelected(schema)
+    setTarget({ host: '', port: '', scheme: 'http', basePath: '' })
     setTargetValues(initialValues(schema.target?.fields ?? []))
     setConfigValues(initialValues(schema.config))
     // A required role opens with one empty source so the form does not read as broken.
@@ -291,16 +331,39 @@ export function AddWidget({ entries, onAdded, kind, query, onEditing, onCancel }
     }
   }
 
-  if (entries === null) return <p className="nh-panel-note">Loading the catalog…</p>
+  if (entries === null) return <p className="nh-panel-note">Loading the library…</p>
 
   if (selected === null) {
-    const visible = entries.filter(
-      (entry) =>
-        (kind === undefined || entry.kind === kind) &&
-        `${entry.displayName} ${entry.category}`.toLowerCase().includes(query.toLowerCase()),
-    )
+    const needle = query.trim().toLowerCase()
+    const ofKind = entries.filter((entry) => kind === undefined || entry.kind === kind)
+    const visible =
+      needle === ''
+        ? ofKind
+        : ofKind
+            .map((entry) => ({ entry, rank: rank(entry, needle) }))
+            .filter((one) => one.rank >= 0)
+            .sort(
+              (a, b) =>
+                a.rank - b.rank || a.entry.displayName.localeCompare(b.entry.displayName, 'en-US'),
+            )
+            .map((one) => one.entry)
+    // At rest the shelf is grouped by category; a search is one list in match order.
+    const groups = new Map<string | null, CatalogEntry[]>()
+    for (const entry of visible) {
+      const key = needle === '' ? entry.category : null
+      groups.set(key, [...(groups.get(key) ?? []), entry])
+    }
+
     return (
-      <div className="nh-catalog">
+      <div className="nh-shelf">
+        <h3 className="nh-library-heading">
+          Library{' '}
+          <span className="nh-count">
+            {visible.length === entries.length
+              ? entries.length
+              : `${visible.length} of ${entries.length}`}
+          </span>
+        </h3>
         {error !== null ? (
           <p className="nh-test-result" data-neo-ok={false}>
             {error}
@@ -309,53 +372,71 @@ export function AddWidget({ entries, onAdded, kind, query, onEditing, onCancel }
         {visible.length === 0 ? (
           <p className="nh-panel-note">
             {entries.length === 0
-              ? 'No widgets available. The catalog could not be read.'
+              ? 'The library is empty: the catalog directory could not be read.'
               : // With an empty search it is the kind filter, not the search, that excluded
                 // everything.
-                query.trim() === '' && kind !== undefined
-                ? `The catalog has no ${kind}s yet.`
-                : 'Nothing matches that search.'}
+                needle === '' && kind !== undefined
+                ? `The library has no ${kind}s yet.`
+                : `Nothing in the library matches “${query.trim()}”.`}
           </p>
         ) : (
-          <ul className="nh-catalog-list">
-            {visible.map((entry) => (
-              <li key={entry.id}>
-                <button
-                  type="button"
-                  className="nh-catalog-item"
-                  onClick={() => void select(entry.id)}
-                >
-                  {entry.iconUrl ? (
-                    <img
-                      className="nh-catalog-icon"
-                      src={entry.iconUrl}
-                      alt=""
-                      width={28}
-                      height={28}
-                    />
-                  ) : (
-                    <span className="nh-catalog-icon nh-catalog-glyph" aria-hidden="true">
-                      {entry.displayName.charAt(0)}
-                    </span>
-                  )}
-                  <span className="nh-catalog-text">
-                    <span className="nh-catalog-name">{entry.displayName}</span>
-                    <span className="nh-catalog-meta">{entry.category}</span>
-                  </span>
-                  {entry.needsCredential ? (
-                    <span className="nh-badge" title="Needs an API key or a password">
-                      {entry.someKindsNeedNoCredential ? 'key · some' : 'key'}
-                    </span>
-                  ) : null}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {onCancel === undefined ? null : (
-          <button type="button" className="nh-button-quiet" onClick={onCancel}>
-            Cancel
-          </button>
+          [...groups.entries()]
+            .sort(([a], [b]) => (a ?? '').localeCompare(b ?? '', 'en-US'))
+            .map(([category, members]) => (
+              <section key={category ?? 'results'} className="nh-shelf-group">
+                {category === null ? null : (
+                  <h4 className="nh-shelf-group-title">{categoryLabel(category)}</h4>
+                )}
+                <ul className="nh-catalog-list">
+                  {members.map((entry) => {
+                    const count = inUse.get(entry.id) ?? 0
+                    return (
+                      <li key={entry.id}>
+                        <button
+                          type="button"
+                          className="nh-catalog-item"
+                          data-neo-in-use={count > 0}
+                          onClick={() => void select(entry.id)}
+                        >
+                          <span className="nh-catalog-head">
+                            {entry.iconUrl ? (
+                              <img
+                                className="nh-catalog-icon"
+                                src={entry.iconUrl}
+                                alt=""
+                                width={28}
+                                height={28}
+                              />
+                            ) : (
+                              <span className="nh-catalog-icon nh-catalog-glyph" aria-hidden="true">
+                                {entry.displayName.charAt(0)}
+                              </span>
+                            )}
+                            <span className="nh-catalog-name">{entry.displayName}</span>
+                            {credentialBadge(entry) === null ? null : (
+                              <span className="nh-badge">{credentialBadge(entry)}</span>
+                            )}
+                          </span>
+                          {entry.description === undefined ? null : (
+                            <span className="nh-catalog-blurb">{entry.description}</span>
+                          )}
+                          <span className="nh-catalog-foot">
+                            {count > 0 ? (
+                              <span className="nh-badge" data-neo-tone="accent">
+                                {count === 1 ? 'in use' : `in use ×${count}`}
+                              </span>
+                            ) : null}
+                            <span className="nh-catalog-add" aria-hidden="true">
+                              + Add
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            ))
         )}
       </div>
     )
@@ -377,8 +458,7 @@ export function AddWidget({ entries, onAdded, kind, query, onEditing, onCancel }
         <span className="nh-add-title">
           <strong>Add {selected.displayName}</strong>
           <span className="nh-panel-dim">
-            Step 2 of 2 ·{' '}
-            {selected.target === null && selected.shape === 'single' ? 'options' : 'connect it'}
+            {selected.description ?? categoryLabel(selected.category)}
           </span>
         </span>
       </div>

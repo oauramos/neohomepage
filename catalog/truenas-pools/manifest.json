@@ -3,6 +3,7 @@
   "id": "truenas-pools",
   "version": "1.0.0",
   "displayName": "TrueNAS pools",
+  "description": "Capacity used per storage pool.",
   "category": "nas",
   "icon": "truenas",
   "docs": "https://oauramos.github.io/neohomepage/widgets/truenas-pools",

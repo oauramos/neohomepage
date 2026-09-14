@@ -3,6 +3,7 @@
   "id": "sabnzbd-queue",
   "version": "1.0.0",
   "displayName": "SABnzbd",
+  "description": "Download speed, time remaining and the current queue.",
   "category": "downloads",
   "icon": "sabnzbd",
   "docs": "https://oauramos.github.io/neohomepage/widgets/sabnzbd-queue",

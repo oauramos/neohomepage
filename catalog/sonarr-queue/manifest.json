@@ -3,6 +3,7 @@
   "id": "sonarr-queue",
   "version": "1.0.0",
   "displayName": "Sonarr queue",
+  "description": "The download queue, with what is left to fetch.",
   "category": "media-automation",
   "icon": "sonarr",
   "docs": "https://oauramos.github.io/neohomepage/widgets/sonarr-queue",

@@ -3,6 +3,7 @@
   "id": "service-link",
   "version": "1.0.0",
   "displayName": "Service link",
+  "description": "A bookmark tile: a link to a service, with the whole tile as the target.",
   "category": "misc",
   "kind": "bookmark",
   "icon": "link",

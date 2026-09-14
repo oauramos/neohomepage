@@ -3,6 +3,7 @@
   "id": "pihole-summary",
   "version": "1.0.0",
   "displayName": "Pi-hole",
+  "description": "Queries seen today and the share of them blocked.",
   "category": "network",
   "icon": "pi-hole",
   "docs": "https://oauramos.github.io/neohomepage/widgets/pihole-summary",

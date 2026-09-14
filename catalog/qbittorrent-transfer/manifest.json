@@ -3,6 +3,7 @@
   "id": "qbittorrent-transfer",
   "version": "1.0.0",
   "displayName": "qBittorrent",
+  "description": "Transfer rates and totals from the qBittorrent Web UI.",
   "category": "downloads",
   "icon": "qbittorrent",
   "docs": "https://oauramos.github.io/neohomepage/widgets/qbittorrent-transfer",
