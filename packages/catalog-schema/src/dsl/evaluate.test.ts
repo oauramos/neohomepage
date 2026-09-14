@@ -284,7 +284,7 @@ describe('formatting', () => {
       of: lit('2026-09-06T11:30:00.000Z'),
       as: 'relativeTime',
     })
-    expect(rendered).toEqual({ v: '30 minutes ago', iso: '2026-09-06T11:30:00.000Z', rel: true })
+    expect(rendered).toEqual({ v: '30 minutes', iso: '2026-09-06T11:30:00.000Z', rel: true })
   })
 
   it('uses the injected clock, never the real one', () => {

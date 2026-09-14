@@ -89,7 +89,6 @@ export function formatDate(value: Json): Json {
   return { v: DATE.format(instant), iso: instant.toISOString(), rel: true } satisfies FormattedTime
 }
 
-const RELATIVE = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' })
 const DIVISIONS: readonly [number, Intl.RelativeTimeFormatUnit][] = [
   [60, 'second'],
   [3600, 'minute'],
@@ -100,14 +99,18 @@ const DIVISIONS: readonly [number, Intl.RelativeTimeFormatUnit][] = [
   [Infinity, 'year'],
 ]
 
-/** `now` is passed in, never read from the clock, so evaluation stays deterministic. */
+/**
+ * The distance to `now` as a bare quantity, "2 weeks", in the largest unit that fits. No "ago" or
+ * "in": every label that carries one already says which way it points (Last scan, Tested, an
+ * agenda), and the word only cost the number its room on a tile. Under a minute reads as "now".
+ * `now` is passed in, never read from the clock, so evaluation stays deterministic.
+ */
 export function formatRelativeTime(value: Json, now: string): Json {
   const instant = toInstant(value)
   const reference = toInstant(now)
   if (instant === null || reference === null) return null
 
-  const deltaSeconds = (instant.getTime() - reference.getTime()) / 1000
-  const magnitude = Math.abs(deltaSeconds)
+  const magnitude = Math.abs(instant.getTime() - reference.getTime()) / 1000
   let unit: Intl.RelativeTimeFormatUnit = 'second'
   let divisor = 1
   let previous = 1
@@ -119,6 +122,11 @@ export function formatRelativeTime(value: Json, now: string): Json {
     }
     previous = boundary
   }
-  const rendered = RELATIVE.format(Math.round(deltaSeconds / divisor), unit)
+  const rendered =
+    unit === 'second'
+      ? 'now'
+      : new Intl.NumberFormat('en-US', { style: 'unit', unit, unitDisplay: 'long' }).format(
+          Math.round(magnitude / divisor),
+        )
   return { v: rendered, iso: instant.toISOString(), rel: true } satisfies FormattedTime
 }
