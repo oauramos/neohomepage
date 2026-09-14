@@ -132,7 +132,14 @@ function linkBlock(widget: ResolvedWidget, envelope: ProjectionEnvelope | undefi
 }
 
 /** Closed set of presentation templates; a manifest naming another is refused at catalog load. */
-export const TEMPLATES = ['stat-grid', 'list', 'gauge-set', 'status-badge', 'link-tile'] as const
+export const TEMPLATES = [
+  'stat-grid',
+  'list',
+  'item-list',
+  'gauge-set',
+  'status-badge',
+  'link-tile',
+] as const
 export type TemplateName = (typeof TEMPLATES)[number]
 
 export function isTemplate(value: string): value is TemplateName {
@@ -156,6 +163,9 @@ function renderTemplate(
     case 'list':
       // Keyed siblings, so a tile that gains or loses its stats block cannot reuse the wrong node.
       return [statsBlock(envelope, template), itemsBlock(envelope)]
+    case 'item-list':
+      // The rows on their own: for a projection whose stats only restate what the rows already say.
+      return itemsBlock(envelope) ?? placeholder('Nothing to list')
     case 'gauge-set':
       return gaugesBlock(envelope) ?? placeholder('No gauges')
     case 'status-badge':

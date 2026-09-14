@@ -41,6 +41,7 @@ const STATS = [
 const LAYOUT_LABELS: Record<string, string> = {
   'stat-grid': 'Counts',
   list: 'List',
+  'item-list': 'List',
   'gauge-set': 'Gauges',
   'status-badge': 'Status',
   'link-tile': 'Link',
@@ -273,9 +274,14 @@ function WidgetRow({
                     key={layout}
                     type="button"
                     className="nh-seg-item"
-                    // The first layout is the manifest's default, which an unset tile is showing.
+                    // Read the same way the server resolves it: unset, or set to a layout the
+                    // widget no longer offers, both mean the manifest's default — which is the
+                    // first entry. Otherwise the control reads as "none of these" while the tile
+                    // plainly shows one of them.
                     aria-pressed={
-                      widget.look.layout === layout || (widget.look.layout === null && index === 0)
+                      (widget.look.layout !== null && layouts.includes(widget.look.layout)
+                        ? widget.look.layout
+                        : layouts[0]) === layout
                     }
                     onClick={() => schedule({ look: { layout: index === 0 ? null : layout } })}
                   >

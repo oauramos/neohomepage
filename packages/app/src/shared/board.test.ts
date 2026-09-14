@@ -61,8 +61,15 @@ describe('a widget with no data', () => {
 })
 
 describe('templates', () => {
-  it('recognises exactly the five it compiles in', () => {
-    expect([...TEMPLATES]).toEqual(['stat-grid', 'list', 'gauge-set', 'status-badge', 'link-tile'])
+  it('recognises exactly the six it compiles in', () => {
+    expect([...TEMPLATES]).toEqual([
+      'stat-grid',
+      'list',
+      'item-list',
+      'gauge-set',
+      'status-badge',
+      'link-tile',
+    ])
     for (const template of TEMPLATES) expect(isTemplate(template)).toBe(true)
     expect(isTemplate('timeline')).toBe(false)
   })

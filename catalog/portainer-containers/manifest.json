@@ -238,7 +238,7 @@
   "presentation": {
     "template": "stat-grid",
     "alternates": [
-      "list"
+      "item-list"
     ]
   },
   "poll": {
@@ -247,7 +247,7 @@
   },
   "requires": {
     "templates": [
-      "list",
+      "item-list",
       "stat-grid"
     ],
     "opcodes": [

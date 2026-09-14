@@ -7,7 +7,14 @@ import { usedOpcodes } from './dsl/walk.ts'
  * MCP tool schema, proxy endpoint allowlist and secret-stripping rule are all derived.
  */
 
-export const TEMPLATES = ['stat-grid', 'list', 'gauge-set', 'status-badge', 'link-tile'] as const
+export const TEMPLATES = [
+  'stat-grid',
+  'list',
+  'item-list',
+  'gauge-set',
+  'status-badge',
+  'link-tile',
+] as const
 export type Template = (typeof TEMPLATES)[number]
 
 export const DECODERS = ['json', 'ics', 'text'] as const

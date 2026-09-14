@@ -7,7 +7,8 @@ How many containers are up, or every container by name and state.
 One request, two layouts, chosen per tile in the editor:
 
 - **Counts** (`stat-grid`, the default) — running, stopped and total.
-- **List** (`list`) — those counts, then every container by name with its uptime and state.
+- **List** (`item-list`) — every container by name with its uptime and state, and no counts:
+  with a row per container the totals only restate what the rows already say.
 
 The projection emits `stats` and `items` together, so switching layout re-renders what is already
 in hand rather than fetching anything different. Docker reports names as `/name`; the manifest

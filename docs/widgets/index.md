@@ -10,7 +10,7 @@ request it makes and a projection written in a language that cannot loop, recurs
 None of them is a React component, and none of them ships code. That is what makes a catalog
 contributed by strangers safe to install.
 
-**24 widgets** covering 5 of 5 presentation templates, 5 of 5 authentication kinds and 3 of 3 response formats.
+**24 widgets** covering 6 of 6 presentation templates, 5 of 5 authentication kinds and 3 of 3 response formats.
 
 ## Downloads
 
@@ -75,11 +75,11 @@ contributed by strangers safe to install.
 
 ## Virtualization
 
-| Widget                                               | Shows      | Needs                                          | Renders as            |
-| ---------------------------------------------------- | ---------- | ---------------------------------------------- | --------------------- |
-| **Portainer** <br><code>portainer-containers</code>  | containers | Access token <br><small>API key header</small> | `stat-grid` or `list` |
-| **Proxmox cluster** <br><code>proxmox-cluster</code> | resources  | Token secret <br><small>API key header</small> | `stat-grid`           |
-| **Proxmox node** <br><code>proxmox-node</code>       | status     | Token secret <br><small>API key header</small> | `gauge-set`           |
+| Widget                                               | Shows      | Needs                                          | Renders as                 |
+| ---------------------------------------------------- | ---------- | ---------------------------------------------- | -------------------------- |
+| **Portainer** <br><code>portainer-containers</code>  | containers | Access token <br><small>API key header</small> | `stat-grid` or `item-list` |
+| **Proxmox cluster** <br><code>proxmox-cluster</code> | resources  | Token secret <br><small>API key header</small> | `stat-grid`                |
+| **Proxmox node** <br><code>proxmox-node</code>       | status     | Token secret <br><small>API key header</small> | `gauge-set`                |
 
 ## Adding one
 
