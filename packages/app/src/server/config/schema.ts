@@ -324,6 +324,12 @@ export const widgetSchema = z
       .object({
         stats: z.enum(['inherit', 'plain', 'boxed']).default('inherit'),
         align: z.enum(['inherit', 'start', 'center']).default('inherit'),
+        /**
+         * Which of the manifest's layouts this tile uses; null is the manifest's default. Kept as
+         * a free string, not an enum of templates, so a layout the catalogue drops later reverts
+         * to the default instead of making the whole config unreadable.
+         */
+        layout: z.string().max(32).nullable().default(null),
       })
       .prefault({}),
     targetId: idSchema.nullable().default(null),

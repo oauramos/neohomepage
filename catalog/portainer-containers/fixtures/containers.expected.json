@@ -14,5 +14,22 @@
       "label": "Total",
       "value": 3
     }
+  ],
+  "items": [
+    {
+      "title": "old-thing",
+      "subtitle": "Exited (0) 2 weeks ago",
+      "badge": "exited"
+    },
+    {
+      "title": "radarr",
+      "subtitle": "Up 3 days",
+      "badge": "running"
+    },
+    {
+      "title": "sonarr",
+      "subtitle": "Up 3 days",
+      "badge": "running"
+    }
   ]
 }

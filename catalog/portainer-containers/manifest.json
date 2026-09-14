@@ -3,7 +3,7 @@
   "id": "portainer-containers",
   "version": "1.0.0",
   "displayName": "Portainer",
-  "description": "How many containers are up, and how many are not.",
+  "description": "How many containers are up, or every container by name and state.",
   "category": "virtualization",
   "icon": "portainer",
   "docs": "https://oauramos.github.io/neohomepage/widgets/portainer-containers",
@@ -177,11 +177,69 @@
             }
           }
         ]
+      },
+      "items": {
+        "op": "limit",
+        "n": 50,
+        "over": {
+          "op": "sort",
+          "by": [
+            {
+              "path": "title",
+              "type": "string"
+            }
+          ],
+          "over": {
+            "op": "map",
+            "as": "c",
+            "over": {
+              "op": "get",
+              "path": "$"
+            },
+            "body": {
+              "op": "pick",
+              "fields": {
+                "title": {
+                  "op": "trimPrefix",
+                  "prefix": "/",
+                  "of": {
+                    "op": "coalesce",
+                    "of": [
+                      {
+                        "op": "get",
+                        "path": "c.Names.0"
+                      },
+                      {
+                        "op": "get",
+                        "path": "c.Image"
+                      },
+                      {
+                        "op": "const",
+                        "value": "container"
+                      }
+                    ]
+                  }
+                },
+                "subtitle": {
+                  "op": "get",
+                  "path": "c.Status"
+                },
+                "badge": {
+                  "op": "get",
+                  "path": "c.State"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
   "presentation": {
-    "template": "stat-grid"
+    "template": "stat-grid",
+    "alternates": [
+      "list"
+    ]
   },
   "poll": {
     "defaultIntervalMs": 60000,
@@ -189,9 +247,11 @@
   },
   "requires": {
     "templates": [
+      "list",
       "stat-grid"
     ],
     "opcodes": [
+      "coalesce",
       "compare",
       "concat",
       "const",
@@ -199,7 +259,11 @@
       "filter",
       "get",
       "if",
-      "pick"
+      "limit",
+      "map",
+      "pick",
+      "sort",
+      "trimPrefix"
     ],
     "authKinds": [
       "header"

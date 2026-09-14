@@ -162,7 +162,11 @@ export function createApiRoutes(options: ApiOptions): Hono {
       /** Move to another grid section of the same page; the tile is re-placed there. */
       section?: string | null
       /** How readings are drawn on this tile; merged, so one control can post one key. */
-      look?: { stats?: 'inherit' | 'plain' | 'boxed'; align?: 'inherit' | 'start' | 'center' }
+      look?: {
+        stats?: 'inherit' | 'plain' | 'boxed'
+        align?: 'inherit' | 'start' | 'center'
+        layout?: string | null
+      }
     }
 
     const result = await handle(() =>

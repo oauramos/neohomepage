@@ -38,6 +38,7 @@ export function children(node: Node): readonly Node[] {
     case 'clamp':
     case 'mapValue':
     case 'format':
+    case 'trimPrefix':
       return [node.of]
     case 'if':
       return [node.cond, node.then, node.else]

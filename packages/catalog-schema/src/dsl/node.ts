@@ -83,6 +83,8 @@ export type Node =
       readonly fallback?: unknown
     }
   | { readonly op: 'targetUrl'; readonly path: Node }
+  // --- strings ---
+  | { readonly op: 'trimPrefix'; readonly of: Node; readonly prefix: string }
   // --- terminal ---
   | { readonly op: 'format'; readonly of: Node; readonly as: Format }
 
@@ -115,6 +117,7 @@ export const OP_NAMES = [
   'clamp',
   'mapValue',
   'targetUrl',
+  'trimPrefix',
   'format',
 ] as const satisfies readonly Node['op'][]
 
@@ -209,6 +212,13 @@ export const nodeSchema: z.ZodType<Node> = z.lazy(() =>
       fallback: jsonLiteral.optional(),
     }),
     z.object({ op: z.literal('targetUrl'), path: nodeSchema }),
+    /**
+     * Drops one literal prefix from a string. Docker and its API return container names as
+     * `/name`; without this a manifest cannot spell the name a person would recognise. A literal,
+     * never a pattern: a regular expression here would be a denial of service written by a
+     * stranger.
+     */
+    z.object({ op: z.literal('trimPrefix'), of: nodeSchema, prefix: z.string().min(1).max(32) }),
 
     z.object({ op: z.literal('format'), of: nodeSchema, as: z.enum(FORMATS) }),
   ]),

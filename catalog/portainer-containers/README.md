@@ -1,6 +1,17 @@
 # Portainer
 
-How many containers are up, and how many are not.
+How many containers are up, or every container by name and state.
+
+## Layouts
+
+One request, two layouts, chosen per tile in the editor:
+
+- **Counts** (`stat-grid`, the default) — running, stopped and total.
+- **List** (`list`) — those counts, then every container by name with its uptime and state.
+
+The projection emits `stats` and `items` together, so switching layout re-renders what is already
+in hand rather than fetching anything different. Docker reports names as `/name`; the manifest
+trims the leading slash.
 
 ## Provenance
 

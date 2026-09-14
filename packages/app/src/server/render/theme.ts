@@ -194,6 +194,14 @@ body{margin:0;background:var(--nh-background);color:var(--nh-foreground);
   letter-spacing:var(--nh-title-tracking);text-transform:var(--nh-title-transform);
   color:var(--nh-muted-foreground)}
 .nh-tile-body{flex:1;min-height:0;overflow:hidden}
+/* A list is the one template whose length the tile cannot predict: ten containers in a two-row
+   tile used to stop at four with nothing to say more existed. It scrolls instead, and the fade at
+   the bottom edge is the cue that it does. */
+.nh-tile[data-neo-template="list"] .nh-tile-body{overflow-y:auto;scrollbar-width:thin;
+  overscroll-behavior:contain}
+.nh-tile[data-neo-template="list"] .nh-tile-body::after{content:"";position:sticky;bottom:0;
+  display:block;height:14px;margin-top:-14px;
+  background:linear-gradient(transparent,var(--nh-surface))}
 /* min() so a pill stays a pill on rounded themes and squares off on the zero-radius ones. */
 .nh-chip{font-size:calc(0.6875rem*var(--nh-font-scale));padding:2px 6px;border-radius:min(999px,max(var(--nh-radius),2px));
   background:var(--nh-muted);color:var(--nh-muted-foreground)}

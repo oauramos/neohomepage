@@ -44,6 +44,7 @@ const EXAMPLES: Record<(typeof OP_NAMES)[number], Node> = {
   clamp: { op: 'clamp', of: lit(5), min: 0, max: 1 },
   mapValue: { op: 'mapValue', of: get('$.s'), cases: { a: 1 } },
   targetUrl: { op: 'targetUrl', path: lit('/x') },
+  trimPrefix: { op: 'trimPrefix', of: lit('/name'), prefix: '/' },
   format: { op: 'format', of: lit(1), as: 'bytes' },
 }
 

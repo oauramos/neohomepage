@@ -239,7 +239,15 @@ const commonManifest = {
   icon: z.string().regex(/^[a-z0-9][a-z0-9-]{0,48}$/),
   docs: z.url().optional(),
   config: z.array(fieldSchema).max(24).default([]),
-  presentation: z.object({ template: z.enum(TEMPLATES) }),
+  presentation: z.object({
+    template: z.enum(TEMPLATES),
+    /**
+     * Other templates this one projection also satisfies, offered to the installer as a layout
+     * choice. A widget that projects both `stats` and `items` can be counts or a list without
+     * fetching anything different.
+     */
+    alternates: z.array(z.enum(TEMPLATES)).max(3).default([]),
+  }),
   poll: z.object({
     defaultIntervalMs: z.int().min(5_000).max(86_400_000),
     minIntervalMs: z.int().min(1_000).max(86_400_000),
@@ -346,7 +354,11 @@ export function deriveRequires(manifest: Manifest): Requires {
   }
 
   return {
-    templates: [manifest.presentation.template],
+    // Every layout the widget can be asked for, so a client checks its capabilities against all
+    // of them rather than only the default.
+    templates: [
+      ...new Set([manifest.presentation.template, ...manifest.presentation.alternates]),
+    ].sort(),
     opcodes: [...opcodes].sort(),
     authKinds: [...authKinds].sort(),
     fetchKinds: [...fetchKinds].sort(),
@@ -373,6 +385,18 @@ export function auditManifest(manifest: Manifest): ManifestProblem[] {
 
   if (manifest.poll.minIntervalMs > manifest.poll.defaultIntervalMs) {
     problems.push({ path: 'poll', message: 'minIntervalMs is greater than defaultIntervalMs' })
+  }
+
+  // An alternate that repeats the default would show the installer the same layout twice.
+  const alternates = manifest.presentation.alternates
+  if (alternates.includes(manifest.presentation.template)) {
+    problems.push({
+      path: 'presentation.alternates',
+      message: `"${manifest.presentation.template}" is already the default template`,
+    })
+  }
+  if (new Set(alternates).size !== alternates.length) {
+    problems.push({ path: 'presentation.alternates', message: 'lists a template twice' })
   }
 
   const derived = deriveRequires(manifest)

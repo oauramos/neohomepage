@@ -75,11 +75,11 @@ contributed by strangers safe to install.
 
 ## Virtualization
 
-| Widget                                               | Shows      | Needs                                          | Renders as  |
-| ---------------------------------------------------- | ---------- | ---------------------------------------------- | ----------- |
-| **Portainer** <br><code>portainer-containers</code>  | containers | Access token <br><small>API key header</small> | `stat-grid` |
-| **Proxmox cluster** <br><code>proxmox-cluster</code> | resources  | Token secret <br><small>API key header</small> | `stat-grid` |
-| **Proxmox node** <br><code>proxmox-node</code>       | status     | Token secret <br><small>API key header</small> | `gauge-set` |
+| Widget                                               | Shows      | Needs                                          | Renders as            |
+| ---------------------------------------------------- | ---------- | ---------------------------------------------- | --------------------- |
+| **Portainer** <br><code>portainer-containers</code>  | containers | Access token <br><small>API key header</small> | `stat-grid` or `list` |
+| **Proxmox cluster** <br><code>proxmox-cluster</code> | resources  | Token secret <br><small>API key header</small> | `stat-grid`           |
+| **Proxmox node** <br><code>proxmox-node</code>       | status     | Token secret <br><small>API key header</small> | `gauge-set`           |
 
 ## Adding one
 

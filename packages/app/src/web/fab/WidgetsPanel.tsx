@@ -34,6 +34,18 @@ const STATS = [
   { id: 'boxed', label: 'Boxed' },
 ] as const
 
+/**
+ * A manifest names its layouts by template; these are the words for them. A template with no entry
+ * here is still offered, under its own name.
+ */
+const LAYOUT_LABELS: Record<string, string> = {
+  'stat-grid': 'Counts',
+  list: 'List',
+  'gauge-set': 'Gauges',
+  'status-badge': 'Status',
+  'link-tile': 'Link',
+}
+
 const ALIGNS = [
   { id: 'inherit', label: 'Default' },
   { id: 'start', label: 'Left' },
@@ -117,6 +129,7 @@ function WidgetRow({
   onToggle: () => void
 }) {
   const [fields, setFields] = useState<Field[] | null>(null)
+  const [layouts, setLayouts] = useState<readonly string[]>([])
   const [draftTitle, setDraftTitle] = useState(widget.title)
   const [config, setConfig] = useState<FieldValues>(widget.config as FieldValues)
   const [confirming, setConfirming] = useState(false)
@@ -131,9 +144,15 @@ function WidgetRow({
     if (!expanded || fields !== null) return
     let live = true
     void fetch(`/api/catalog/${widget.type}/schema`)
-      .then((response) => (response.ok ? (response.json() as Promise<{ config: Field[] }>) : null))
+      .then((response) =>
+        response.ok
+          ? (response.json() as Promise<{ config: Field[]; layouts?: readonly string[] }>)
+          : null,
+      )
       .then((schema) => {
-        if (live) setFields(schema?.config ?? [])
+        if (!live) return
+        setFields(schema?.config ?? [])
+        setLayouts(schema?.layouts ?? [])
       })
       .catch(() => {
         if (live) setFields([])
@@ -244,6 +263,28 @@ function WidgetRow({
               </div>
             ) : null}
           </div>
+
+          {layouts.length > 1 ? (
+            <div className="nh-field">
+              <span className="nh-field-label">Layout</span>
+              <div className="nh-seg" role="group" aria-label="Tile layout">
+                {layouts.map((layout, index) => (
+                  <button
+                    key={layout}
+                    type="button"
+                    className="nh-seg-item"
+                    // The first layout is the manifest's default, which an unset tile is showing.
+                    aria-pressed={
+                      widget.look.layout === layout || (widget.look.layout === null && index === 0)
+                    }
+                    onClick={() => schedule({ look: { layout: index === 0 ? null : layout } })}
+                  >
+                    {LAYOUT_LABELS[layout] ?? layout}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           <div className="nh-field">
             <span className="nh-field-label">Readings</span>

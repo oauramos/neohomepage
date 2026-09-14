@@ -34,6 +34,8 @@ export type ManifestView = {
   readonly icon: string
   readonly version: string
   readonly template: string
+  /** Every layout this widget can be rendered as, default first. */
+  readonly layouts: readonly string[]
   readonly shape: 'single' | 'composite'
   readonly config: readonly Field[]
   readonly poll: { readonly defaultIntervalMs: number; readonly minIntervalMs: number }
@@ -63,6 +65,7 @@ export function manifestView(manifest: Manifest): ManifestView {
     icon: manifest.icon,
     version: manifest.version,
     template: manifest.presentation.template,
+    layouts: [...new Set([manifest.presentation.template, ...manifest.presentation.alternates])],
     config: manifest.config,
     poll: manifest.poll,
   }

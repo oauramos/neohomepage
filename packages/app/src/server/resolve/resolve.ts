@@ -95,7 +95,17 @@ function resolveWidget(
     ...(overrides.widgets[widget.id]?.config ?? {}),
   }
 
-  const template = manifest?.presentation.template ?? 'link-tile'
+  // A tile may pick any layout its manifest offers; anything else (a layout the widget no longer
+  // declares, a hand-edited config) falls back rather than rendering as a placeholder.
+  const layouts =
+    manifest === undefined
+      ? []
+      : [manifest.presentation.template, ...manifest.presentation.alternates]
+  const chosen = widget.look.layout
+  const template =
+    chosen !== null && layouts.includes(chosen as (typeof layouts)[number])
+      ? chosen
+      : (manifest?.presentation.template ?? 'link-tile')
 
   return {
     id: widget.id,
@@ -131,7 +141,7 @@ function resolveWidget(
       widget.targetId === null ? undefined : targets.get(widget.targetId),
     ),
     iconUrl: iconUrl(manifest?.icon, icons),
-    look: { stats: widget.look.stats, align: widget.look.align },
+    look: { stats: widget.look.stats, align: widget.look.align, layout: widget.look.layout },
   }
 }
 

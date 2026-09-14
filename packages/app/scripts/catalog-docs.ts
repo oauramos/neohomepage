@@ -113,7 +113,9 @@ async function main(): Promise<number> {
       lines.push(
         `| **${manifest.displayName}** <br><code>${manifest.id}</code> | ${shows} | ` +
           `${credentialNote(manifest)} <br><small>${auth.join(', ')}</small> | ` +
-          `\`${manifest.presentation.template}\` |`,
+          `${[manifest.presentation.template, ...manifest.presentation.alternates]
+            .map((template) => `\`${template}\``)
+            .join(' or ')} |`,
       )
     }
     lines.push('')

@@ -20,7 +20,7 @@ const widget = (overrides: Partial<ResolvedWidget> = {}): ResolvedWidget => ({
   unsupported: false,
   href: null,
   iconUrl: null,
-  look: { stats: 'inherit', align: 'inherit' },
+  look: { stats: 'inherit', align: 'inherit', layout: null },
   ...overrides,
 })
 
@@ -153,7 +153,7 @@ describe('templates', () => {
 describe("a tile's look", () => {
   it('carries a chosen box and alignment as data attributes, and nothing when inheriting', () => {
     const chosen = html(
-      widgetTile(widget({ look: { stats: 'boxed', align: 'center' } }), envelope()),
+      widgetTile(widget({ look: { stats: 'boxed', align: 'center', layout: null } }), envelope()),
     )
     expect(chosen).toContain('data-neo-stats="boxed"')
     expect(chosen).toContain('data-neo-align="center"')

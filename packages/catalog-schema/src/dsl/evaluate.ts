@@ -377,6 +377,12 @@ function evaluate(node: Node, scope: Scope, machine: Machine): Json {
       return (node.fallback as Json) ?? null
     }
 
+    case 'trimPrefix': {
+      const value = evaluate(node.of, scope, machine)
+      if (typeof value !== 'string') return null
+      return value.startsWith(node.prefix) ? value.slice(node.prefix.length) : value
+    }
+
     case 'targetUrl': {
       const suffix = evaluate(node.path, scope, machine)
       if (typeof suffix !== 'string' || machine.ctx.targetBaseUrl === undefined) return null

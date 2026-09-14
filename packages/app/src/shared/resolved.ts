@@ -33,6 +33,8 @@ export type ResolvedWidget = {
   readonly look: {
     readonly stats: 'inherit' | 'plain' | 'boxed'
     readonly align: 'inherit' | 'start' | 'center'
+    /** The layout this tile was set to, or null when it follows the manifest's default. */
+    readonly layout: string | null
   }
 }
 

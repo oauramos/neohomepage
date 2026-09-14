@@ -269,6 +269,27 @@ describe('targetUrl', () => {
   })
 })
 
+describe('trimPrefix', () => {
+  const node: Node = { op: 'trimPrefix', of: get('$.n'), prefix: '/' }
+
+  it('drops the prefix when it is there', () => {
+    expect(value(node, { n: '/sonarr' })).toBe('sonarr')
+  })
+
+  it('leaves a string that does not start with it alone', () => {
+    expect(value(node, { n: 'sonarr' })).toBe('sonarr')
+  })
+
+  it('matches a literal, never a pattern', () => {
+    const dotted: Node = { op: 'trimPrefix', of: get('$.n'), prefix: '.' }
+    expect(value(dotted, { n: 'xyz' })).toBe('xyz')
+  })
+
+  it('yields null for anything that is not a string', () => {
+    for (const n of [1, null, ['/a'], { a: 1 }]) expect(value(node, { n })).toBeNull()
+  })
+})
+
 describe('formatting', () => {
   it('renders absolute units deterministically', () => {
     expect(value({ op: 'format', of: lit(1536), as: 'bytes' })).toBe('1.5 KiB')
