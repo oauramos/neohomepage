@@ -36,6 +36,7 @@ export const SHAPE_TOKENS = [
   'shadow',
   'font-sans',
   'font-mono',
+  'font-scale',
   'title-transform',
   'title-tracking',
   'title-size',
@@ -60,6 +61,8 @@ export const SHAPE_DEFAULTS: Record<ShapeToken, string> = {
   shadow: 'none',
   'font-sans': 'ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif',
   'font-mono': 'ui-monospace,"SF Mono",Menlo,Consolas,monospace',
+  // A unitless multiplier on every text size in the board; the editor chrome keeps its own scale.
+  'font-scale': '1',
   'title-transform': 'uppercase',
   'title-tracking': '0.01em',
   'title-size': '0.8125rem',

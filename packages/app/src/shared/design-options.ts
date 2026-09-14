@@ -143,6 +143,7 @@ export const TYPE_RESET_TOKENS: readonly ShapeToken[] = [
   'stat-align',
   'font-sans',
   'font-mono',
+  'font-scale',
   'title-transform',
   'title-tracking',
   'title-size',

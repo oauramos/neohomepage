@@ -96,18 +96,18 @@ body{margin:0;background:var(--nh-background);color:var(--nh-foreground);
 /* The navbar is a row of whatever the user put in it: title, text, links, a clock, a search box,
    spacers. It wraps rather than overflows, so a phone gets two rows and never a scrollbar. */
 .nh-header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:24px 16px 8px}
-.nh-title{margin:0;font-size:1.25rem;font-weight:600;letter-spacing:-0.01em}
-.nh-nav-text{color:var(--nh-muted-foreground);font-size:0.875rem}
+.nh-title{margin:0;font-size:calc(1.25rem*var(--nh-font-scale));font-weight:600;letter-spacing:-0.01em}
+.nh-nav-text{color:var(--nh-muted-foreground);font-size:calc(0.875rem*var(--nh-font-scale))}
 .nh-nav-links{display:flex;flex-wrap:wrap;gap:2px}
 .nh-nav-link{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 10px;
   border-radius:var(--nh-radius-control);text-decoration:none;color:var(--nh-foreground);
-  font-size:0.875rem}
+  font-size:calc(0.875rem*var(--nh-font-scale))}
 .nh-nav-link:hover{background:var(--nh-muted)}
 .nh-nav-link:focus-visible{outline:2px solid var(--nh-accent);outline-offset:2px}
-.nh-clock{font-variant-numeric:tabular-nums;color:var(--nh-muted-foreground);font-size:0.875rem;
+.nh-clock{font-variant-numeric:tabular-nums;color:var(--nh-muted-foreground);font-size:calc(0.875rem*var(--nh-font-scale));
   white-space:nowrap}
 .nh-search{display:flex;align-items:stretch;flex:1 1 220px;max-width:420px}
-.nh-search-input{flex:1;min-width:0;min-height:36px;padding:6px 12px;font:inherit;font-size:0.875rem;
+.nh-search-input{flex:1;min-width:0;min-height:36px;padding:6px 12px;font:inherit;font-size:calc(0.875rem*var(--nh-font-scale));
   border:var(--nh-border-width) solid var(--nh-border);border-right:0;
   border-radius:var(--nh-radius-control) 0 0 var(--nh-radius-control);
   background:var(--nh-surface);color:var(--nh-surface-foreground)}
@@ -127,7 +127,7 @@ body{margin:0;background:var(--nh-background);color:var(--nh-foreground);
 .nh-title[data-neo-boxed="true"]{padding:4px 12px}
 /* A section title is set like a tile title: small caps in the muted colour, so it labels a
    region without competing with the page title. */
-.nh-section-title{margin:20px 16px 4px;font-size:var(--nh-title-size);font-weight:600;
+.nh-section-title{margin:20px 16px 4px;font-size:calc(var(--nh-title-size)*var(--nh-font-scale));font-weight:600;
   letter-spacing:var(--nh-title-tracking);text-transform:var(--nh-title-transform);
   color:var(--nh-muted-foreground)}
 /* Bookmarks: named groups in columns (--nh-bm-cols comes from the page stylesheet, per
@@ -139,13 +139,13 @@ body{margin:0;background:var(--nh-background);color:var(--nh-foreground);
 .nh-group{min-width:0;background:var(--nh-surface);color:var(--nh-surface-foreground);
   border:var(--nh-border-width) solid var(--nh-border);border-radius:var(--nh-radius);
   box-shadow:var(--nh-shadow);padding:12px 14px}
-.nh-group-title{margin:0 0 8px;font-size:var(--nh-title-size);font-weight:600;
+.nh-group-title{margin:0 0 8px;font-size:calc(var(--nh-title-size)*var(--nh-font-scale));font-weight:600;
   letter-spacing:var(--nh-title-tracking);text-transform:var(--nh-title-transform);
   color:var(--nh-muted-foreground)}
 .nh-group-links{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 .nh-bm{display:flex;align-items:center;gap:10px;min-height:32px;padding:4px 6px;
   border-radius:var(--nh-radius-control);text-decoration:none;color:var(--nh-foreground);
-  font-size:0.875rem}
+  font-size:calc(0.875rem*var(--nh-font-scale))}
 .nh-bm:hover{background:var(--nh-muted)}
 .nh-bm:focus-visible{outline:2px solid var(--nh-accent);outline-offset:2px}
 .nh-bm-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -156,7 +156,7 @@ body{margin:0;background:var(--nh-background);color:var(--nh-foreground);
   mask:var(--nh-icon-url) center/contain no-repeat}
 .nh-icon-glyph{display:inline-flex;align-items:center;justify-content:center;
   border-radius:min(6px,var(--nh-radius));background:var(--nh-muted);
-  color:var(--nh-muted-foreground);font-size:0.6875rem;font-weight:700}
+  color:var(--nh-muted-foreground);font-size:calc(0.6875rem*var(--nh-font-scale));font-weight:700}
 .nh-bookmarks[data-neo-display="list"] .nh-icon{display:none}
 .nh-bookmarks[data-neo-display="chips"] .nh-group-links{flex-direction:row;flex-wrap:wrap;gap:6px}
 .nh-bookmarks[data-neo-display="chips"] .nh-bm{padding:4px 12px;background:var(--nh-muted);
@@ -190,12 +190,12 @@ body{margin:0;background:var(--nh-background);color:var(--nh-foreground);
 .nh-tile-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .nh-tile-titles{display:flex;align-items:center;gap:8px;min-width:0}
 .nh-tile-titles .nh-icon{width:18px;height:18px}
-.nh-tile-title{margin:0;font-size:var(--nh-title-size);font-weight:600;
+.nh-tile-title{margin:0;font-size:calc(var(--nh-title-size)*var(--nh-font-scale));font-weight:600;
   letter-spacing:var(--nh-title-tracking);text-transform:var(--nh-title-transform);
   color:var(--nh-muted-foreground)}
 .nh-tile-body{flex:1;min-height:0;overflow:hidden}
 /* min() so a pill stays a pill on rounded themes and squares off on the zero-radius ones. */
-.nh-chip{font-size:0.6875rem;padding:2px 6px;border-radius:min(999px,max(var(--nh-radius),2px));
+.nh-chip{font-size:calc(0.6875rem*var(--nh-font-scale));padding:2px 6px;border-radius:min(999px,max(var(--nh-radius),2px));
   background:var(--nh-muted);color:var(--nh-muted-foreground)}
 /* Tone on the ring, fill stays muted: bad-on-muted is the pair theme-contrast.test.ts proves for
    every preset; a tinted fill measured 3.82:1. */
@@ -203,7 +203,7 @@ body{margin:0;background:var(--nh-background);color:var(--nh-foreground);
   box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--nh-bad) 50%,transparent)}
 .nh-chip[data-neo-chip="stale"]{background:var(--nh-muted);color:var(--nh-warn);
   box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--nh-warn) 50%,transparent)}
-.nh-placeholder{margin:0;color:var(--nh-muted-foreground);font-size:0.8125rem}
+.nh-placeholder{margin:0;color:var(--nh-muted-foreground);font-size:calc(0.8125rem*var(--nh-font-scale))}
 /* The whole body is the target, not the label; min-height keeps it above WCAG 2.5.8's 24x24. */
 .nh-link{display:flex;align-items:center;justify-content:center;min-height:44px;height:100%;
   padding:8px 12px;border-radius:var(--nh-radius-control);text-decoration:none;
@@ -225,19 +225,19 @@ body{margin:0;background:var(--nh-background);color:var(--nh-foreground);
 .nh-tile[data-neo-align="center"] .nh-placeholder{text-align:center;justify-content:center}
 .nh-tile[data-neo-align="start"] .nh-stat,.nh-tile[data-neo-align="start"] .nh-status,
 .nh-tile[data-neo-align="start"] .nh-placeholder{text-align:start;justify-content:flex-start}
-.nh-stat dt{font-size:0.6875rem;color:var(--nh-muted-foreground)}
-.nh-stat dd{margin:0;font-size:1.125rem;font-weight:600;font-variant-numeric:tabular-nums}
+.nh-stat dt{font-size:calc(0.6875rem*var(--nh-font-scale));color:var(--nh-muted-foreground)}
+.nh-stat dd{margin:0;font-size:calc(1.125rem*var(--nh-font-scale));font-weight:600;font-variant-numeric:tabular-nums}
 .nh-stat dd[data-neo-tone="ok"]{color:var(--nh-ok)}
 .nh-stat dd[data-neo-tone="warn"]{color:var(--nh-warn)}
 .nh-stat dd[data-neo-tone="bad"]{color:var(--nh-bad)}
 .nh-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.nh-item{display:flex;align-items:baseline;gap:6px;font-size:0.8125rem}
+.nh-item{display:flex;align-items:baseline;gap:6px;font-size:calc(0.8125rem*var(--nh-font-scale))}
 .nh-item-title{font-weight:500}
-.nh-item-subtitle{color:var(--nh-muted-foreground);font-size:0.75rem}
+.nh-item-subtitle{color:var(--nh-muted-foreground);font-size:calc(0.75rem*var(--nh-font-scale))}
 .nh-item-badge{margin-left:auto;color:var(--nh-muted-foreground);font-variant-numeric:tabular-nums}
 .nh-gauges{display:flex;flex-direction:column;gap:10px}
 .nh-gauge{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
-.nh-gauge-label{font-size:0.6875rem;color:var(--nh-muted-foreground);grid-column:1}
+.nh-gauge-label{font-size:calc(0.6875rem*var(--nh-font-scale));color:var(--nh-muted-foreground);grid-column:1}
 .nh-gauge-track{grid-column:1/-1;display:block;height:8px;width:100%;overflow:hidden;
   border-radius:min(999px,max(var(--nh-radius),2px));background:var(--nh-muted)}
 .nh-gauge-fill{display:block;height:100%;background:var(--nh-accent);
@@ -245,7 +245,7 @@ body{margin:0;background:var(--nh-background);color:var(--nh-foreground);
 .nh-gauge-fill[data-neo-tone="ok"]{background:var(--nh-ok)}
 .nh-gauge-fill[data-neo-tone="warn"]{background:var(--nh-warn)}
 .nh-gauge-fill[data-neo-tone="bad"]{background:var(--nh-bad)}
-.nh-status{display:flex;align-items:center;gap:8px;font-size:0.875rem}
+.nh-status{display:flex;align-items:center;gap:8px;font-size:calc(0.875rem*var(--nh-font-scale))}
 .nh-status-dot{width:10px;height:10px;border-radius:999px;flex:none;
   background:var(--nh-muted-foreground)}
 .nh-status-label{text-transform:capitalize}
@@ -260,7 +260,7 @@ body{margin:0;background:var(--nh-background);color:var(--nh-foreground);
 .nh-status[data-neo-status="down"] .nh-status-label{color:var(--nh-bad)}
 .nh-board-empty{margin:16px;padding:28px 24px;border:var(--nh-border-width) dashed var(--nh-border);
   border-radius:var(--nh-radius);color:var(--nh-muted-foreground);text-align:center}
-.nh-board-empty strong{display:block;color:var(--nh-foreground);font-size:1rem;margin-bottom:4px}
+.nh-board-empty strong{display:block;color:var(--nh-foreground);font-size:calc(1rem*var(--nh-font-scale));margin-bottom:4px}
 @media (prefers-reduced-motion:reduce){
 *,*::before,*::after{transition-duration:0.01ms !important;animation-duration:0.01ms !important}
 }

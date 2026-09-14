@@ -409,6 +409,8 @@ export function DesignPanel({
 
   const radius = Number.parseFloat(tokens.radius ?? '12') || 0
   const borderWidth = Number.parseFloat(tokens['border-width'] ?? '1') || 0
+  // Shown as a percentage; the token is the unitless multiplier the stylesheet applies.
+  const fontScale = Math.round((Number.parseFloat(tokens['font-scale'] ?? '1') || 1) * 100)
   const activeBackground = gradientFor(surface.background)?.id ?? null
 
   return (
@@ -645,40 +647,6 @@ export function DesignPanel({
               ))}
             </div>
           </label>
-          <button
-            type="button"
-            className="nh-button-quiet"
-            onClick={() => {
-              // Every non-type shape token, not only the four with controls here: a finish picked
-              // over MCP also writes elevation and the link treatment.
-              for (const token of SHAPE_RESET_TOKENS) setShape(token, null)
-            }}
-          >
-            Reset to the preset
-          </button>
-        </div>
-      ) : null}
-
-      {section === 'type' ? (
-        <div className="nh-design-section">
-          <div className="nh-seg" role="group" aria-label="Font">
-            {FONT_STACKS.map((stack) => (
-              <button
-                key={stack.id}
-                type="button"
-                className="nh-seg-item"
-                aria-pressed={firstFamily(tokens['font-sans']) === firstFamily(stack.value)}
-                style={{ fontFamily: stack.value }}
-                onClick={() => setShape('font-sans', stack.value)}
-              >
-                {stack.label}
-              </button>
-            ))}
-          </div>
-          <p className="nh-panel-note">
-            System stacks only. The board has to render with no network and no bundle, so a webfont
-            would be a request the offline mode cannot make.
-          </p>
           <div className="nh-design-row">
             <span className="nh-field-label">Readings</span>
             <div className="nh-row nh-look">
@@ -718,6 +686,52 @@ export function DesignPanel({
               </div>
             </div>
           </div>
+          <button
+            type="button"
+            className="nh-button-quiet"
+            onClick={() => {
+              // Every non-type shape token, not only the four with controls here: a finish picked
+              // over MCP also writes elevation and the link treatment.
+              for (const token of SHAPE_RESET_TOKENS) setShape(token, null)
+            }}
+          >
+            Reset to the preset
+          </button>
+        </div>
+      ) : null}
+
+      {section === 'type' ? (
+        <div className="nh-design-section">
+          <div className="nh-seg" role="group" aria-label="Font">
+            {FONT_STACKS.map((stack) => (
+              <button
+                key={stack.id}
+                type="button"
+                className="nh-seg-item"
+                aria-pressed={firstFamily(tokens['font-sans']) === firstFamily(stack.value)}
+                style={{ fontFamily: stack.value }}
+                onClick={() => setShape('font-sans', stack.value)}
+              >
+                {stack.label}
+              </button>
+            ))}
+          </div>
+          <p className="nh-panel-note">
+            System stacks only. The board has to render with no network and no bundle, so a webfont
+            would be a request the offline mode cannot make.
+          </p>
+          <label className="nh-field">
+            <span>Text size</span>
+            <input
+              type="range"
+              min={80}
+              max={140}
+              step={5}
+              value={fontScale}
+              onChange={(event) => setShape('font-scale', String(Number(event.target.value) / 100))}
+            />
+            <output>{fontScale}%</output>
+          </label>
           <div className="nh-seg" role="group" aria-label="Tile titles">
             {TITLE_CASES.map((entry) => (
               <button
