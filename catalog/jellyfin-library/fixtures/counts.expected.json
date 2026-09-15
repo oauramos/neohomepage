@@ -1,0 +1,20 @@
+{
+  "stats": [
+    {
+      "label": "Films",
+      "value": "412"
+    },
+    {
+      "label": "Series",
+      "value": "63"
+    },
+    {
+      "label": "Episodes",
+      "value": "2,841"
+    },
+    {
+      "label": "Books",
+      "value": "7"
+    }
+  ]
+}

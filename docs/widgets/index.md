@@ -10,7 +10,7 @@ request it makes and a projection written in a language that cannot loop, recurs
 None of them is a React component, and none of them ships code. That is what makes a catalog
 contributed by strangers safe to install.
 
-**24 widgets** covering 6 of 6 presentation templates, 5 of 5 authentication kinds and 3 of 3 response formats.
+**25 widgets** covering 6 of 6 presentation templates, 5 of 5 authentication kinds and 3 of 3 response formats.
 
 ## Downloads
 
@@ -30,6 +30,7 @@ contributed by strangers safe to install.
 | Widget                                                     | Shows      | Needs                                                | Renders as  |
 | ---------------------------------------------------------- | ---------- | ---------------------------------------------------- | ----------- |
 | **Immich** <br><code>immich-library</code>                 | statistics | API key <br><small>API key header</small>            | `stat-grid` |
+| **Jellyfin library** <br><code>jellyfin-library</code>     | counts     | API key <br><small>API key header</small>            | `stat-grid` |
 | **Jellyfin sessions** <br><code>jellyfin-sessions</code>   | sessions   | API key <br><small>API key header</small>            | `list`      |
 | **Navidrome · library** <br><code>navidrome-library</code> | scan       | Token <br><small>API key in the query string</small> | `stat-grid` |
 | **Navidrome · playing** <br><code>navidrome-playing</code> | nowPlaying | Token <br><small>API key in the query string</small> | `list`      |
